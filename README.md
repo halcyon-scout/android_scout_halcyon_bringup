@@ -4,7 +4,7 @@
 
 [Build guide](docs/README.md) · [Source manifest](manifest/scout.xml) · [Patches](docs/patches.md) · [Test results](docs/validation.md) · [Release checklist](docs/release.md) · [Installation status](INSTALL-halcyon-17.0.md)
 
-This repository brings the public Scout device tree, platform fixes and build checks together for Halcyon. It follows the layout of the [Scout LineageOS bring-up](https://github.com/motorola-scout/android_scout_lineage_bringup/tree/8bcceeeb57d20e09dba957163dede9ac1d7223a4). The `main` branch tracks this port. The device and patched platform repositories use `halcyon-17.0`.
+This repository brings the public Scout device tree, platform fixes and build checks together for Halcyon. It follows the layout of the [Scout LineageOS bring-up](https://github.com/motorola-scout/android_scout_lineage_bringup/tree/8bcceeeb57d20e09dba957163dede9ac1d7223a4). All public `halcyon-scout` repositories use `halcyon-17.0` as their default branch.
 
 > **Development status**
 >
@@ -17,7 +17,7 @@ Use a Linux Android build host with Git, Git LFS, Repo, Python 3.10+, a JDK 17+ 
 ```bash
 export HUB="$HOME/scout-halcyon-bringup"
 export SRC="$HOME/android/halcyon"
-git clone --branch main https://github.com/halcyon-scout/android_scout_halcyon_bringup.git "$HUB"
+git clone --branch halcyon-17.0 https://github.com/halcyon-scout/android_scout_halcyon_bringup.git "$HUB"
 python3 -B -m unittest discover -s "$HUB/tools/tests" -v
 JOBS=8 bash "$HUB/tools/server_fetch_all.sh" "$SRC"
 python3 "$HUB/tools/check_scout_product.py" "$SRC"
