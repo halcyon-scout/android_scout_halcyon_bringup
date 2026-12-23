@@ -14,6 +14,7 @@ def check(tree):
     device = tree / "device/motorola/scout"
     subprocess.run([sys.executable, "-B", TOOLS / "prepare_scout.py", tree], cwd=tree, check=True)
     subprocess.run([sys.executable, "-B", device / "halcyon/tests/test_port.py"], cwd=tree, check=True)
+    subprocess.run([sys.executable, "-B", device / "halcyon/tests/test_extras.py"], cwd=tree, check=True)
     common = tree / "vendor/halcyon"
     for rel in ("config/common.mk", "config/BoardConfigReservedSize.mk", "build/tasks/carthage.mk"):
         if not (common / rel).is_file():

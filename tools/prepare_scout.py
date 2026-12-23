@@ -59,7 +59,8 @@ def plan():
         if set(attrs) - {"name", "path", "remote", "revision", "upstream"}:
             raise ValueError(f"{path}: unexpected manifest attribute")
         if path in FORKS | {DEVICE}:
-            if attrs.get("remote") != "scout-platform" or attrs["upstream"] != "refs/heads/halcyon-17.0":
+            wanted = "scout-extras-17.0" if path in (DEVICE, "frameworks/base") else "halcyon-17.0"
+            if attrs.get("remote") != "scout-platform" or attrs["upstream"] != f"refs/heads/{wanted}":
                 raise ValueError(f"{path}: expected a published Scout project")
         elif attrs.get("remote") not in (None, "scout-apps", "halcyon"):
             raise ValueError(f"{path}: unexpected remote")

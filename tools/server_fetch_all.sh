@@ -3,7 +3,7 @@
 # First public sync only. Never reset, clean or force-sync an existing checkout.
 set -euo pipefail
 hub=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
-src=${1:-${SRC:-"$HOME/android/halcyon"}}
+src=${1:-${SRC:-"$HOME/android/halcyon-extras"}}
 jobs=${JOBS:-8}
 if [[ $# -gt 1 || "$src" != /* || ! "$jobs" =~ ^[1-9][0-9]*$ ]]; then
     echo "Usage: JOBS=8 bash tools/server_fetch_all.sh /absolute/empty/source/root" >&2
