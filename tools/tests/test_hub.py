@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import xml.etree.ElementTree as ET
 import zipfile
 
@@ -40,6 +41,22 @@ class Hub(unittest.TestCase):
             self.assertTrue(diff.strip())
             if path not in scout.FORKS:
                 self.assertIn(projects[path][1]["revision"], patch.read_text().splitlines()[2])
+
+    def test_extras_pair(self):
+        for path in sorted(scout.FORKS | {scout.DEVICE}):
+            with self.subTest(path=path):
+                doc = ET.parse(scout.MANIFEST)
+                item = doc.find(f"./*[@path='{path}']")
+                feature = path in (scout.DEVICE, "frameworks/base")
+                good = "scout-extras-17.0" if feature else "halcyon-17.0"
+                bad = "halcyon-17.0" if feature else "scout-extras-17.0"
+                self.assertEqual(item.get("upstream"), f"refs/heads/{good}")
+                item.set("upstream", f"refs/heads/{bad}")
+                file = self.root / "mixed.xml"
+                doc.write(file)
+                with patch.object(scout, "MANIFEST", file), self.assertRaisesRegex(
+                        ValueError, "expected a published Scout project"):
+                    scout.plan()
 
     def test_no_private_or_duplicate_projects(self):
         file = self.root / "scout.xml"
