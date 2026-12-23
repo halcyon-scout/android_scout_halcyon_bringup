@@ -1,23 +1,34 @@
 # Validation record
 
-[Build guide](README.md) · [Release gates](release.md) · [Device port notes](https://github.com/halcyon-scout/android_device_motorola_scout/blob/a1b722dbbaff6fd6c24a63ced914110aca9c8fbe/docs/PORTING.md)
+[Build guide](README.md) · [Release gates](release.md) · [Device port notes](https://github.com/halcyon-scout/android_device_motorola_scout/blob/d0a6b98c9d0d2e889a71e330e3f3ac520dbecdd9/docs/PORTING.md)
 
-## What has been checked
+## Scout Extras source checks
+
+These results cover the `scout-extras-17.0` branch on the manifest snapshot below. No Android image or APK was built.
+
+| Check | Result and scope |
+| --- | --- |
+| Feature pairing | The GitHub device commit [d0a6b98](https://github.com/halcyon-scout/android_device_motorola_scout/commit/d0a6b98c9d0d2e889a71e330e3f3ac520dbecdd9) has tree `6040ebc93057c6f078b231b683103a79e1fbcd3b`. Its two embedded manifests and nine patch files matched the combined bring-up manifest and archive. |
+| SystemUI | The framework commit [d84a32c](https://github.com/halcyon-scout/frameworks_base/commit/d84a32c821bf2b047f1fcb4adb82cbe8d7d83e8c) matched the expected complete Git tree `9dff2faae20a962675340da3731e4df844b7ce1d`. The combined patch applied on the 33 affected paths and passed a reverse check. |
+| Host tests | 10 hub, 8 device and 3 Extras tests passed. The hub rejects a mismatched feature branch. Java assertions cover the actual alert and wave policy, temperature parsing, charging windows, history limits and game suggestions. |
+| Android source review | Six new Java classes passed a host compile against partial Android API stubs. Only a platform build can check all hidden APIs, original SystemUI classes, resources, signing and Soong dependencies. |
+| Device testing | The [Scout Extras test plan](https://github.com/halcyon-scout/android_device_motorola_scout/blob/d0a6b98c9d0d2e889a71e330e3f3ac520dbecdd9/docs/SCOUT_EXTRAS.md) and hardware checklist below are open. |
+
+## Bring-up checks
 
 | Check | Evidence and limits |
 | --- | --- |
 | Manifest resolution | The upstream [Repo parser](https://github.com/GerritCodeReview/git-repo/tree/c3060840ef53b2eedffe54efaf1861e83e62bea0) loaded [Halcyon 17.0](https://github.com/halcyonproject/manifest/tree/bd66d6222ad1c1951e05b763e3d8b0d76bbf69be), its four XML includes and the combined local manifest. All 13 pins resolved among 1,236 projects in that snapshot. GitHub returned each pinned commit. |
-| Device and archive | Device `a1b722d` has tree `875f0311d66943f47c27e3ab2884529f88005b46`. The hub matched the two embedded manifests and all nine patch files. |
-| Published forks | The three complete Git trees matched the expected changes across 45 files. The original official 17.0 branches remain the bases. |
+| Published forks | The original three forks covered 45 files. Five additional SystemUI paths bring the total to 50. The official Halcyon 17.0 commits remain the patch bases. |
 | Local preparation | Reduced Git checkouts with fixture commit IDs exercised real Git patch application. Three already patched forks were recognized, six detached commits were created and the second pass left all nine unchanged. Altered patches and a dirty device checkout were rejected. |
-| Host tests | Nine hub tests covered manifest resolution, safe installation, patch structure, argument handling, a simulated ADB report and synthetic OTA failures. Eight device tests covered product configuration, firmware inputs, patch preflight and a compiled charging test. |
+| Host tests | The suites cover manifest resolution, safe installation, patch structure, argument handling, a simulated ADB report, synthetic OTA failures, product configuration, firmware inputs, patch preflight and a compiled charging test. |
 | Source behavior | Java and C++ host harnesses exercised recorder cleanup, camera provider scope, light enumeration and mapper metadata capability on the changed source snippets. |
 | Build routing | The sync driver was exercised with simulated network operations. With fixture inputs and simulated Android build commands, both `user` and `userdebug` selected the expected `check` and `ota` goals. Removing the stand-in vendor tree blocked readiness. |
 | Pending | Full network sync, real proprietary packages, Android graph and compile, policy, VINTF, OTA signing, install, hardware and update validation. |
 
 ## Run again
 
-The hub tests work without an Android checkout. The last three commands need the prepared public tree.
+The hub tests work without an Android checkout. The last three commands need the prepared public tree. The product checker runs both `test_port.py` and `test_extras.py` from the pinned device checkout.
 
 ```bash
 python3 -B -m unittest discover -s "$HUB/tools/tests" -v
@@ -44,6 +55,7 @@ After the first successful preparation, use the following check to detect a seco
 
 All items below await validation on a matching spare device. Record the firmware, SKU, panel, build ID, options and pass or failure for each run. After an authorized test installation and normal boot, run `bash "$HUB/tools/device_status.sh"` with one ADB device connected, or add its serial as the final argument. The script reads selected system properties and SELinux status. It performs no installation or settings changes.
 
+- [ ] Verify the launcher and Settings entry, dashboard readings, privacy controls, cutout alerts, double wave, charging modes, game profiles and the secondary AOD clock with music and weather. Repeat with features off.
 - [ ] Confirm Android 17, Halcyon 17.0, Scout identity, slot, SELinux enforcing, boot completion, recovery touch, data encryption and repeated cold boots.
 - [ ] Test fingerprint enrollment and unlocking with screen on, off and AOD. Check panel illumination, proximity, brightness, refresh-rate transitions and thermal behavior.
 - [ ] Test SIM detection, ordinary voice calls, SMS, mobile data, IMS registration and handover with supported carriers.

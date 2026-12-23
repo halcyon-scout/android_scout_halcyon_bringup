@@ -6,6 +6,7 @@
 
 ## Before a candidate
 
+- [ ] Compile ScoutExtras and SystemUI with the matched pins. Complete the [feature test plan](https://github.com/halcyon-scout/android_device_motorola_scout/blob/d0a6b98c9d0d2e889a71e330e3f3ac520dbecdd9/docs/SCOUT_EXTRAS.md) including owner isolation, notification privacy, game focus cleanup and charging behavior.
 - [ ] Pin the hub commit and record the full resolved Android manifest. Check the six local patch results against the archive. A resolved manifest may name local commits unavailable on public remotes. Preserve the hub and the original sync manifest.
 - [ ] Record authorized vendor and kernel revisions, firmware, feature flags, build variant, host tools and output directory in private build records.
 - [ ] Resolve all build failures, partition limits, VINTF mismatches and SELinux issues. Validate the correct boot, DTBO, DLKM, recovery and panel inputs together.

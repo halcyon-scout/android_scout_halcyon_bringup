@@ -1,4 +1,6 @@
-# Build Halcyon for Scout
+# Build Halcyon with Scout Extras
+
+Use branch `scout-extras-17.0` in this repository. The [manifest](../manifest/scout.xml) pins both the app and SystemUI to the same feature series. Media and MediaTek use the unchanged `halcyon-17.0` commits. The upstream Halcyon manifest stays on `17.0`. See the [feature guide](https://github.com/halcyon-scout/android_device_motorola_scout/blob/d0a6b98c9d0d2e889a71e330e3f3ac520dbecdd9/docs/SCOUT_EXTRAS.md) for runtime behavior and rollback.
 
 [Home](../README.md) · [Patch guide](patches.md) · [Validation](validation.md) · [Release](release.md) · [Installation](../INSTALL-halcyon-17.0.md)
 
@@ -12,8 +14,8 @@ repo version
 python3 --version
 java -version
 c++ --version
-export HUB="$HOME/scout-halcyon-bringup"
-export SRC="$HOME/android/halcyon"
+export HUB="$HOME/scout-extras-bringup"
+export SRC="$HOME/android/halcyon-extras"
 ```
 
 Clone the hub once as shown in the [quick start](../README.md#start-a-public-checkout). Use a fresh Android root. Keep an existing LineageOS tree or a manually cloned device tree separate. Choose the quick start **or** the manual commands below for the first sync.
@@ -81,13 +83,29 @@ Set options before the first build. Keep separate output directories for differe
 ```bash
 export SCOUT_BUILD_VARIANT=userdebug WITH_GMS=false
 export SCOUT_SCOUTDROP=false SCOUT_CSOT_HDR=false
-export OUT_DIR="$SRC/out-scout-vanilla-userdebug"
+export OUT_DIR="$SRC/out-scout-extras-vanilla-userdebug"
 python3 "$HUB/tools/prepare_scout.py" "$SRC" --ready
 bash "$HUB/tools/build_server/build.sh" "$SRC" check
 bash "$HUB/tools/build_server/build.sh" "$SRC" ota
 ```
 
 The device wrapper sources `build/envsetup.sh` and runs `lunch halcyon_scout-cp2a-userdebug` for this setup. It checks the selected product, release, variant and device before starting the graph check. The OTA goal is `mka carthage`. Inspect the new `halcyon_scout-*.zip` and its `.sha256sum` in `$OUT_DIR/target/product/scout`. If `OUT_DIR` was unset, use `$SRC/out/target/product/scout`. Continue with the [release checks](release.md).
+
+## Compile the feature modules
+
+To catch app or SystemUI errors before the full OTA, run the following after the `check` step and before `ota`. This example assumes the default userdebug variant and the exports above.
+
+```bash
+(
+  cd "$SRC" || exit 1
+  unset WITH_ADB_INSECURE
+  source build/envsetup.sh || exit 1
+  lunch halcyon_scout-cp2a-userdebug || exit 1
+  m ScoutExtras SystemUI
+)
+```
+
+Verify both modules build and check that the resulting product contains `ScoutExtras` under `system_ext/app`. The app relies on platform permissions. Run the [hardware checks](validation.md#hardware-checklist) on a matching test unit before considering a release.
 
 ## Failure guide
 
@@ -99,4 +117,5 @@ The device wrapper sources `build/envsetup.sh` and runs `lunch halcyon_scout-cp2
 | Local edits or altered patch archive | Save edits, check `git status` and pair the same hub and device revisions. Avoid force-syncing a working tree. |
 | Missing vendor module, tiny image or unknown Soong module | Check private inputs and Git LFS. Resolve missing dependencies and policy errors before building. |
 | Invalid release, missing product or wrong SetupWizard | Check the device path, `cp2a` release and GMS flag. Remove any separate Lineage GApps selection from the build plan. |
+| Missing Scout Extras controls | Check `device/motorola/scout/extras/Android.bp` and the `frameworks/base` pin. Rebuild ScoutExtras and SystemUI together. The launcher entry is available even if Settings does not surface the tile. |
 | No ZIP after `check` | The graph check stops before compilation. Run `ota` and inspect the first failing command. |
