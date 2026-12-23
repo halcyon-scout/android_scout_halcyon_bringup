@@ -1,6 +1,6 @@
 # Build Halcyon with Scout Extras
 
-Use branch `scout-extras-17.0` in this repository. The [manifest](../manifest/scout.xml) pins both the app and SystemUI to the same feature series. Media and MediaTek use the unchanged `halcyon-17.0` commits. The upstream Halcyon manifest stays on `17.0`. See the [feature guide](https://github.com/halcyon-scout/android_device_motorola_scout/blob/d0a6b98c9d0d2e889a71e330e3f3ac520dbecdd9/docs/SCOUT_EXTRAS.md) for runtime behavior and rollback.
+Use branch `scout-extras-17.0` in this repository. The [manifest](../manifest/scout.xml) pins the device, SystemUI, Settings, Nest and public Halcyon vendor sources to the same feature series. Media and MediaTek use the unchanged `halcyon-17.0` commits. The upstream Halcyon manifest stays on `17.0`. See the [feature guide](https://github.com/halcyon-scout/android_device_motorola_scout/blob/6484616ecae8776b553e03152bde56fcc1acd662/docs/SCOUT_EXTRAS.md) for runtime behavior and rollback.
 
 [Home](../README.md) · [Patch guide](patches.md) · [Validation](validation.md) · [Release](release.md) · [Installation](../INSTALL-halcyon-17.0.md)
 
@@ -37,9 +37,9 @@ Clone the hub once as shown in the [quick start](../README.md#start-a-public-che
 )
 ```
 
-The installer writes `.repo/local_manifests/scout.xml`. It refuses to overwrite a different file. This one manifest includes the device, so no separate device clone is needed. Halcyon supplies the `halcyon` and `lineage` remotes. The manifest adds five projects and extends eight existing ones, preserving upstream project settings. The remaining Android projects track the current Halcyon 17.0 manifest.
+The installer writes `.repo/local_manifests/scout.xml`. It refuses to overwrite a different file. This one manifest includes the device, so no separate device clone is needed. Halcyon supplies the `halcyon` and `lineage` remotes. The manifest adds five projects and extends ten existing ones, preserving upstream project settings. The remaining Android projects track the current Halcyon 17.0 manifest.
 
-Expect three `Verified published` lines and six `Applied` lines on a fresh tree. The device helper checks all projects before switching any checkout. The hub also compares its patch files and manifest with the pinned device tree. The public checks require no private device inputs.
+The first preparation pass on a fresh tree should print six `Verified published` lines and six `Applied` lines. Later passes verify all twelve without creating new commits. The device helper checks all projects before switching any checkout. The hub also compares its patch files and manifest with the pinned device tree. The public checks require no private device inputs.
 
 ## Repeat runs
 
@@ -60,14 +60,16 @@ If the hub pins change, review the manifest diff before moving to that release. 
 
 ## Private inputs
 
-Supply both directories locally on an authorized build host. Neither path is in the public manifest. These reference revisions come from the [public Lineage bring-up manifest](https://github.com/motorola-scout/android_scout_lineage_bringup/blob/8bcceeeb57d20e09dba957163dede9ac1d7223a4/manifest/scout.xml). Binary compatibility with Halcyon still needs validation.
+Supply both directories locally on an authorized build host. Neither path is in the public manifest. These historical base revisions come from the [public Lineage bring-up manifest](https://github.com/motorola-scout/android_scout_lineage_bringup/blob/8bcceeeb57d20e09dba957163dede9ac1d7223a4/manifest/scout.xml). Binary compatibility with Halcyon still needs validation.
 
 | Path | Reference revision | Required inputs |
 | --- | --- | --- |
 | `device/motorola/scout-kernel` | `fee592725783e51d87832aefdd4dc6028b62cf01` | Paired kernel, boot.img, DTB files, dtbo.img, system_dlkm.img, vendor_dlkm.img and module directories for the ramdisk and recovery touch |
 | `vendor/motorola/scout` | `bdd7b791621086b6548269ab722e94974b23e337` | Android.bp, BoardConfigVendor.mk, scout-vendor.mk, proprietary libraries, firmware, camera and audio modules |
 
-Check the source revision or provenance of both packages and materialize LFS objects privately. Keep the boot images and modules from a matching set. The readiness check catches missing files, empty images and many unresolved pointers. It cannot establish version or hardware compatibility. The public `vendor/halcyon` project is the ROM configuration.
+For [Halcyon Liquid](https://github.com/halcyon-scout/android_device_motorola_scout/blob/6484616ecae8776b553e03152bde56fcc1acd662/docs/LIQUID.md), use both private `scout-extras-17.0` revisions based on this pair. They add `scout-liquid-kernel.mk` at the kernel root and `scout-liquid-vendor.mk` at the device vendor root. Record both actual commits privately. These makefiles check the existing display and graphics inputs. They do not replace the GKI, modules, firmware or graphics drivers. Older complete packages without either optional check use the lightweight treatment.
+
+Check the source revision or provenance of both packages and materialize LFS objects privately. Keep the boot images and modules from a matching set. The readiness check catches missing files, empty images and many unresolved pointers. It cannot establish version or hardware compatibility. The public `vendor/halcyon` fork contains the ROM configuration and Liquid source shared by all four modules.
 
 ## Build options
 
@@ -101,11 +103,11 @@ To catch app or SystemUI errors before the full OTA, run the following after the
   unset WITH_ADB_INSECURE
   source build/envsetup.sh || exit 1
   lunch halcyon_scout-cp2a-userdebug || exit 1
-  m ScoutExtras SystemUI
+  m ScoutExtras SystemUI Settings NestQuickStep
 )
 ```
 
-Verify both modules build and check that the resulting product contains `ScoutExtras` under `system_ext/app`. The app relies on platform permissions. Run the [hardware checks](validation.md#hardware-checklist) on a matching test unit before considering a release.
+Verify all four modules build and check that the resulting product contains `ScoutExtras` under `system_ext/app`. The app relies on platform permissions. Run the [hardware checks](validation.md#hardware-checklist) on a matching test unit before considering a release.
 
 ## Failure guide
 
@@ -118,4 +120,6 @@ Verify both modules build and check that the resulting product contains `ScoutEx
 | Missing vendor module, tiny image or unknown Soong module | Check private inputs and Git LFS. Resolve missing dependencies and policy errors before building. |
 | Invalid release, missing product or wrong SetupWizard | Check the device path, `cp2a` release and GMS flag. Remove any separate Lineage GApps selection from the build plan. |
 | Missing Scout Extras controls | Check `device/motorola/scout/extras/Android.bp` and the `frameworks/base` pin. Rebuild ScoutExtras and SystemUI together. The launcher entry is available even if Settings does not surface the tile. |
+| Missing `halcyon-scout-liquid-src` | Check the pinned `vendor/halcyon/liquid/Android.bp` and the six published fork checks. |
+| Only lightweight glass appears | Tap **Current effects** in Scout Extras. Check Battery Saver, thermal status, both private profile makefiles and `adb shell pm has-feature org.halcyon.scout.liquid.graphics`. See the [effect guide](https://github.com/halcyon-scout/android_device_motorola_scout/blob/6484616ecae8776b553e03152bde56fcc1acd662/docs/LIQUID.md) for the per-window limits. |
 | No ZIP after `check` | The graph check stops before compilation. Run `ota` and inspect the first failing command. |
