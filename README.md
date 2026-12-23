@@ -1,23 +1,25 @@
-# Halcyon 17.0 for Motorola Edge 60 Fusion
+# Halcyon 17.0 with Scout Extras
 
-**Scout bring-up · Android 17 · Unofficial**
+**Motorola Edge 60 Fusion · scout · Android 17 · Unofficial**
 
 [Build guide](docs/README.md) · [Source manifest](manifest/scout.xml) · [Patches](docs/patches.md) · [Test results](docs/validation.md) · [Release checklist](docs/release.md) · [Installation status](INSTALL-halcyon-17.0.md)
 
-This repository brings the public Scout device tree, platform fixes and build checks together for Halcyon. It follows the layout of the [Scout LineageOS bring-up](https://github.com/motorola-scout/android_scout_lineage_bringup/tree/8bcceeeb57d20e09dba957163dede9ac1d7223a4). All public `halcyon-scout` repositories use `halcyon-17.0` as their default branch.
+This repository brings the public Scout device tree, platform fixes and build checks together for Halcyon. It follows the layout of the [Scout LineageOS bring-up](https://github.com/motorola-scout/android_scout_lineage_bringup/tree/8bcceeeb57d20e09dba957163dede9ac1d7223a4). The **`scout-extras-17.0`** branch pairs the new device app with its matching SystemUI code. The [baseline bring-up](https://github.com/halcyon-scout/android_scout_halcyon_bringup/tree/halcyon-17.0) remains on `halcyon-17.0`.
+
+Open the [Scout Extras guide](https://github.com/halcyon-scout/android_device_motorola_scout/blob/d0a6b98c9d0d2e889a71e330e3f3ac520dbecdd9/docs/SCOUT_EXTRAS.md) for controls, permissions and on-device tests. The panel shows battery and thermal readings. It includes cutout alerts, smart charging, Game Space with optional offline suggestions, double-wave shortcuts, recent access to the camera, microphone and clipboard and a secondary always-on clock with optional weather and music.
 
 > **Development status**
 >
-> Public source checks pass. Full Android compilation, signing, installation and hardware testing are pending. This repository has no flashable release. The private Motorola vendor and kernel packages stay outside the public sync.
+> Offline tests and patch checks pass. Full Android compilation, signing, installation and hardware testing are pending. This repository has no flashable release. The private Motorola vendor and kernel packages stay outside the public sync.
 
 ## Start a public checkout
 
 Use a Linux Android build host with Git, Git LFS, Repo, Python 3.10+, a JDK 17+ and a C++17 compiler. Keep this hub outside the Android checkout. The first sync requires an empty or new directory and downloads the Halcyon source tree.
 
 ```bash
-export HUB="$HOME/scout-halcyon-bringup"
-export SRC="$HOME/android/halcyon"
-git clone --branch halcyon-17.0 https://github.com/halcyon-scout/android_scout_halcyon_bringup.git "$HUB"
+export HUB="$HOME/scout-extras-bringup"
+export SRC="$HOME/android/halcyon-extras"
+git clone --single-branch --branch scout-extras-17.0 https://github.com/halcyon-scout/android_scout_halcyon_bringup.git "$HUB"
 python3 -B -m unittest discover -s "$HUB/tools/tests" -v
 JOBS=8 bash "$HUB/tools/server_fetch_all.sh" "$SRC"
 python3 "$HUB/tools/check_scout_product.py" "$SRC"
@@ -30,8 +32,8 @@ The first command after cloning runs the hub tests offline. The sync script init
 
 | Source | Android path | Role |
 | --- | --- | --- |
-| [Device tree](https://github.com/halcyon-scout/android_device_motorola_scout/tree/a1b722dbbaff6fd6c24a63ced914110aca9c8fbe) | `device/motorola/scout` | Product, board, overlays, SELinux, VINTF and preparation tools |
-| [Framework](https://github.com/halcyon-scout/frameworks_base/tree/1e943523de175df3aafc388e1ce4431bf8040b31) | `frameworks/base` | Fingerprint, panel, charging, audio and lights integration |
+| [Device tree](https://github.com/halcyon-scout/android_device_motorola_scout/tree/d0a6b98c9d0d2e889a71e330e3f3ac520dbecdd9) | `device/motorola/scout` | Scout Extras app, product, board, overlays, SELinux, VINTF and preparation tools |
+| [Framework](https://github.com/halcyon-scout/frameworks_base/tree/d84a32c821bf2b047f1fcb4adb82cbe8d7d83e8c) | `frameworks/base` | SystemUI alerts, gestures, ambient clock, fingerprint, panel, charging, audio and lights |
 | [Media](https://github.com/halcyon-scout/frameworks_av/tree/1290d8779c9ba77ef8404dd1961ef1a7e1d0c190) | `frameworks/av` | Dolby, audio routing, spatializer and camera |
 | [MediaTek](https://github.com/halcyon-scout/hardware_mediatek/tree/1bd5c6142ffed2b195f2733b9a2e6461eddbbef0) | `hardware/mediatek` | USB gadget teardown and controller selection |
 | [Six local changes](docs/patches.md) | Native framework, three hardware projects, Dialer and Bluetooth | Applied after sync |
@@ -50,7 +52,7 @@ bash "$HUB/tools/build_server/build.sh" "$SRC" check
 bash "$HUB/tools/build_server/build.sh" "$SRC" ota
 ```
 
-The default target is `halcyon_scout-cp2a-userdebug` with vanilla packages. The `check` action runs `m nothing`. The `ota` action also runs `mka carthage`. Keep output and release credentials on your build host.
+The default target is `halcyon_scout-cp2a-userdebug` with vanilla packages. The `check` action runs `m nothing`. See the [module build](docs/README.md#compile-the-feature-modules) to compile ScoutExtras and SystemUI separately. The `ota` action also runs `mka carthage`. Keep output and release credentials on your build host.
 
 ## Target and credits
 
