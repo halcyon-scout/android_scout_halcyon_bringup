@@ -31,7 +31,7 @@ class Hub(unittest.TestCase):
         self.assertEqual(sum(tag == "project" for tag, _ in projects.values()), 5)
         self.assertEqual({p for p, (_, a) in projects.items() if a.get("remote") == "scout-platform"},
                          scout.FORKS | {scout.DEVICE})
-        self.assertEqual(len(list(scout.PATCHES.glob("*.patch"))), 9)
+        self.assertEqual(len(list(scout.PATCHES.glob("*.patch"))), 12)
         patches = {p for p in projects if (scout.PATCHES / (p.replace("/", "_") + ".patch")).is_file()}
         self.assertTrue(scout.FORKS <= patches)
         self.assertEqual(len(patches - scout.FORKS), 6)
@@ -47,7 +47,8 @@ class Hub(unittest.TestCase):
             with self.subTest(path=path):
                 doc = ET.parse(scout.MANIFEST)
                 item = doc.find(f"./*[@path='{path}']")
-                feature = path in (scout.DEVICE, "frameworks/base")
+                feature = path in (scout.DEVICE, "frameworks/base", "packages/apps/Nest",
+                                   "packages/apps/Settings", "vendor/halcyon")
                 good = "scout-extras-17.0" if feature else "halcyon-17.0"
                 bad = "halcyon-17.0" if feature else "scout-extras-17.0"
                 self.assertEqual(item.get("upstream"), f"refs/heads/{good}")
