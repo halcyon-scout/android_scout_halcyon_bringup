@@ -44,7 +44,7 @@ def main():
         validate(subprocess.check_output(["repo", "manifest", "-o", "-"], cwd=args.tree))
     except (OSError, ValueError, KeyError, ET.ParseError, subprocess.CalledProcessError) as exc:
         sys.exit(f"Scout manifest: {exc}")
-    print("Resolved all 13 Scout pins and expected repository URLs")
+    print("Resolved all 15 Scout pins and expected repository URLs")
 
 
 if __name__ == "__main__":

@@ -13,7 +13,8 @@ HUB = Path(__file__).resolve().parents[1]
 MANIFEST = HUB / "manifest/scout.xml"
 PATCHES = HUB / "patches/halcyon-17.0"
 DEVICE = "device/motorola/scout"
-FORKS = {"hardware/mediatek", "frameworks/av", "frameworks/base"}
+LIQUID = {"frameworks/base", "packages/apps/Nest", "packages/apps/Settings", "vendor/halcyon"}
+FORKS = {"hardware/mediatek", "frameworks/av"} | LIQUID
 REMOTES = {"scout-platform": "https://github.com/halcyon-scout/",
            "scout-apps": "https://github.com/motorola-scout/"}
 LOCAL = Path(".repo/local_manifests/scout.xml")
@@ -53,13 +54,13 @@ def read_manifest(file):
 
 def plan():
     projects, remotes = read_manifest(MANIFEST)
-    if remotes != REMOTES or len(projects) != 13 or DEVICE not in projects:
-        raise ValueError("Expected the public Scout manifest with 13 pins")
+    if remotes != REMOTES or len(projects) != 15 or not (FORKS | {DEVICE}) <= projects.keys():
+        raise ValueError("Expected the public Scout manifest with 15 pins")
     for path, (tag, attrs) in projects.items():
         if set(attrs) - {"name", "path", "remote", "revision", "upstream"}:
             raise ValueError(f"{path}: unexpected manifest attribute")
         if path in FORKS | {DEVICE}:
-            wanted = "scout-extras-17.0" if path in (DEVICE, "frameworks/base") else "halcyon-17.0"
+            wanted = "scout-extras-17.0" if path in LIQUID | {DEVICE} else "halcyon-17.0"
             if attrs.get("remote") != "scout-platform" or attrs["upstream"] != f"refs/heads/{wanted}":
                 raise ValueError(f"{path}: expected a published Scout project")
         elif attrs.get("remote") not in (None, "scout-apps", "halcyon"):
@@ -127,12 +128,12 @@ def verify_device(root):
         if (tag, attrs) != projects[path]:
             raise ValueError(f"{path}: hub pin differs from the device manifest")
     expected = {f.name for f in (port / "patches").glob("*.patch")}
-    if len(expected) != 9 or expected != {f.name for f in PATCHES.glob("*.patch")}:
-        raise ValueError("Expected nine matching device and hub patch files")
+    if len(expected) != 12 or expected != {f.name for f in PATCHES.glob("*.patch")}:
+        raise ValueError("Expected twelve matching device and hub patch files")
     for name in sorted(expected):
         if (PATCHES / name).read_bytes() != (port / "patches" / name).read_bytes():
             raise ValueError(f"Patch archive differs from device checkout: {name}")
-    print(f"Verified Scout device {revision[:12]}, manifest and 9 patch files", flush=True)
+    print(f"Verified Scout device {revision[:12]}, manifest and 12 patch files", flush=True)
     return port
 
 
